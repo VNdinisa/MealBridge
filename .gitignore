@@ -7,3 +7,4 @@ __pycache__/
 mealbridge.db
 .env
 data/uploads/
+node_modules/

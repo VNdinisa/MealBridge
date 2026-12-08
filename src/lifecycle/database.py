@@ -411,3 +411,15 @@ def get_events_for_stop(db_path: str | Path, stop_id: str) -> list[DispatchEvent
             )
             for row in rows
         ]
+
+
+def reset_database(db_path: str | Path = "mealbridge.db") -> None:
+    """Clear all persisted data so a demo/reset starts from a clean slate."""
+    init_db(db_path)
+    with get_connection(db_path) as conn:
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM dispatch_events")
+        cursor.execute("DELETE FROM voice_updates")
+        cursor.execute("DELETE FROM stops")
+        cursor.execute("DELETE FROM volunteers")
+        conn.commit()

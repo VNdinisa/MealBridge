@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -116,6 +116,33 @@
                     <div class="text-[10px] text-amber-300/80 flex items-center gap-1">
                         <i class="fa-solid fa-shield-heart text-amber-400"></i> {{ p.safety_notes }}
                     </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Pending Confirmation Queue (low-confidence / ambiguous / injection) -->
+        {% if pending_confirmations %}
+        <div class="bg-amber-50 border border-amber-300 rounded-2xl shadow-sm p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2 border-b border-amber-200 pb-2">
+                <div class="flex items-center gap-2 font-bold text-amber-900 text-sm">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600"></i>
+                    Dispatcher Confirmation Queue ({{ pending_confirmations|length }})
+                </div>
+                <span class="text-[11px] text-amber-700">No stops were changed. Review before acting.</span>
+            </div>
+            <div class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-1">
+                {% for c in pending_confirmations|reverse %}
+                <div class="bg-white border border-amber-200 rounded-xl p-3 text-xs space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="font-bold text-slate-900">Speaker: {{ c.speaker_id or 'Unknown' }} ? Intent: <span class="uppercase text-amber-700">{{ c.intent }}</span></span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">{{ (c.confidence * 100)|round }}% conf</span>
+                    </div>
+                    <div class="text-slate-600"><span class="font-semibold">Transcript:</span> {{ c.raw_transcript }}</div>
+                    {% if c.ambiguities %}
+                    <div class="text-[11px] text-rose-700"><span class="font-semibold">Why flagged:</span> {{ c.ambiguities|join('; ') }}</div>
                     {% endif %}
                 </div>
                 {% endfor %}
@@ -337,8 +364,10 @@
                     document.getElementById("parse-details").innerHTML = `
                         <div class="text-amber-700 font-bold"><i class="fa-solid fa-triangle-exclamation"></i> Flagged for Dispatcher Confirmation</div>
                         <div class="text-slate-600">${data.message}</div>
-                        <div class="text-[10px] text-amber-600 mt-1">Ambiguities: ${data.update.ambiguities.join(', ')}</div>
+                        <div class="text-[10px] text-amber-600 mt-1">Ambiguities: ${(data.update.ambiguities || []).join(', ')}</div>
+                        <div class="text-[10px] text-slate-500 mt-1">No stops were changed. Reloading to show the confirmation queue?</div>
                     `;
+                    setTimeout(() => location.reload(), 800);
                     return;
                 }
 
@@ -423,3 +452,4 @@
     </script>
 </body>
 </html>
+

@@ -26,6 +26,7 @@ from src.lifecycle.database import (
     list_volunteers,
     load_seed_data,
     open_stops_by_owner,
+    reset_database,
     save_event,
     save_stop,
     update_volunteer_capacity,
@@ -151,6 +152,7 @@ async def dashboard(request: Request):
         "closed_count": closed_count,
         "last_parse": LAST_PARSE,
         "pending_proposals": list(PENDING_PROPOSALS.values()),
+        "pending_confirmations": PENDING_CONFIRMATIONS,
     }
 
     try:
@@ -171,7 +173,7 @@ async def reset_db():
     PENDING_PROPOSALS.clear()
     PENDING_CONFIRMATIONS.clear()
     LAST_PARSE.clear()
-    init_db(DB_PATH)
+    reset_database(DB_PATH)
     load_seed_data(DB_PATH, SEED_VOLUNTEERS, SEED_STOPS)
     return JSONResponse({"status": "reset_successful", "message": "Database reset to initial state."})
 
